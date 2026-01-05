@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">BarcodeScannerApp</string>
+    <string name="duplicate_scan_ignored">Duplicate scan ignored</string>
+    <string name="saved_offline_no_internet">Saved offline (no internet)</string>
+    <string name="scan_sent_successfully">Scan sent successfully</string>
+    <string name="saved_offline_server_error">Saved offline (server error)</string>
+    <string name="scan_barcode">Scan Barcode</string>
+    <string name="refresh">Refresh</string>
+</resources>

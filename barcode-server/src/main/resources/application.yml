@@ -1,0 +1,41 @@
+# H2 Database Configuration (Old)
+#spring:
+#  datasource:
+#    url: jdbc:h2:file:./data/barcode-db
+#    driverClassName: org.h2.Driver
+#    username: sa
+#    password: ''
+#  jpa:
+#    database-platform: org.hibernate.dialect.H2Dialect
+
+# MySQL Database Configuration (New)
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/myapp_1?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: Nandi@2003
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    hibernate:
+      ddl-auto: validate # Best practice for production/stable schemas
+    show-sql: true
+
+server:
+  address: 0.0.0.0
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,mappings"
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  paths:
+    csv-input: "D:/server/csv-input/employees.csv"
+    barcode-images: "D:/server/barcode-images"
+    daily-reports: "D:/server/reports/daily"

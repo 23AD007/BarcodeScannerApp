@@ -1,0 +1,27 @@
+# IDE files
+.idea/
+.gradle/
+build/
+*.iml
+
+# Local configuration
+local.properties
+
+# Build output
+/build
+/app/build
+/barcode-server/build
+
+# Mac specific
+.DS_Store
+
+# Gradle files
+.gradle
+gradle.user.home
+
+# Keystore files
+*.jks
+*.keystore
+
+# Captured outputs from Android Studio
+*.capture
