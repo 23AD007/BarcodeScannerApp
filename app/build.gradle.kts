@@ -16,6 +16,15 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        val enableLegacy = providers.gradleProperty("ENABLE_LEGACY_SCANNER").orNull == "true"
+        manifestPlaceholders["legacyCleartext"] = enableLegacy.toString()
+        buildConfigField("boolean", "ENABLE_LEGACY_SCANNER", enableLegacy.toString())
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.company.barcodescanner"
+        for (name in listOf("STAFFPAY_API_URL", "STAFFPAY_CLIENT_ID", "STAFFPAY_TENANT_ID", "STAFFPAY_SCOPE")) {
+            val value = providers.gradleProperty(name).orElse("").get()
+            require(value.none { it == '"' || it == '\\' || it.isISOControl() }) { "Invalid StaffPay configuration: $name" }
+            buildConfigField("String", name, "\"" + value + "\"")
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -32,16 +41,17 @@ android {
     compileOptions {
         // This flag is essential to enable modern Java APIs on older Android versions.
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = "21"
+        jvmTarget = "17"
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -52,6 +62,7 @@ android {
 }
 
 dependencies {
+    implementation("net.openid:appauth:0.11.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 
     implementation(libs.androidx.core.ktx)
