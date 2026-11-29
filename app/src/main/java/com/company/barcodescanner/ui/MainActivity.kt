@@ -18,11 +18,13 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.company.barcodescanner.BuildConfig
 import com.company.barcodescanner.R
 import com.company.barcodescanner.camera.BarcodeAnalyzer
 import com.company.barcodescanner.network.ApiClient
 import com.company.barcodescanner.network.PersonDetailsResponse
 import com.company.barcodescanner.network.ScanRequest
+import com.company.barcodescanner.network.StaffPayClient
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -30,6 +32,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var previewView: PreviewView
     private lateinit var txtStatus: TextView
     private lateinit var txtDetails: TextView
+
+    private var staffPay: StaffPayAttendance? = null
+    private val signIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { staffPay?.completeSignIn(it.data) }
 
     private var lastBarcode: String? = null
     private var scanningEnabled = true
@@ -61,6 +66,23 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AdminDashboardActivity::class.java))
         }
 
+        if (StaffPayClient.configured) {
+            val integration = StaffPayAttendance(this, txtStatus)
+            staffPay = integration
+            findViewById<Button>(R.id.btnAdmin).apply {
+                text = "StaffPay sign-in"
+                setOnClickListener { signIn.launch(integration.signInIntent()) }
+            }
+            findViewById<Button>(R.id.btnDetails).apply {
+                text = "Sync status"
+                setOnClickListener { lifecycleScope.launch { integration.updateQueueStatus() } }
+            }
+        } else if (!BuildConfig.ENABLE_LEGACY_SCANNER) {
+            txtStatus.text = "StaffPay connection is not configured."
+            findViewById<Button>(R.id.btnAdmin).isEnabled = false
+            findViewById<Button>(R.id.btnDetails).isEnabled = false
+            return
+        }
         checkCameraPermission()
     }
 
@@ -98,7 +120,7 @@ class MainActivity : AppCompatActivity() {
                     if (scanningEnabled) {
                         scanningEnabled = false
                         runOnUiThread {
-                            txtStatus.text = "Scanned: $barcode"
+                            txtStatus.text = "Barcode scanned"
                         }
                         sendScan(barcode)
                     }
@@ -116,6 +138,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun sendScan(barcode: String) {
+        staffPay?.let { integration -> integration.open(barcode, ::resetScanner); return }
         lastBarcode = barcode
 
         lifecycleScope.launch {
@@ -155,6 +178,11 @@ class MainActivity : AppCompatActivity() {
                 Log.e("API_ERROR", "Details Error: ${e.message}", e)
             }
         }
+    }
+
+    override fun onDestroy() {
+        staffPay?.dispose()
+        super.onDestroy()
     }
 
     private fun resetScanner() {
